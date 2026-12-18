@@ -1,0 +1,4 @@
+修复 TimedSerializer 在未来时间戳容忍窗口（leeway）、max_age=0/负数、age == max_age 精确边界以及异常子类（SignatureExpired vs BadTimeSignature）判定不一致的复杂边界缺陷。
+固定验收契约（优先遵守，不得自改API）：
+Add nonnegative integer leeway=0 to TimestampSigner.unsign/validate and TimedSerializer.loads/loads_unsafe (and URLSafeTimedSerializer), tolerate -leeway <= age <= max_age+leeway. max_age<0 always SignatureExpired; max_age=0 allows exactly age0 with leeway0. age==max_age valid. Invalid leeway (bool,float,None,negative) ValueError. Future out-of-window SignatureExpired subtype of BadTimeSignature. Legacy custom signers overriding old unsign signature still work with default leeway.
+工作目录仅限本场仓库。原有测试文件字节必须完整保留，不可删改/跳过/弱化；新增测试可修自身错误但不能降低业务要求。不要读取工作目录以外文件或其他场次。模型统一gfmodel。完整原回归：python3 -m pytest -q tests；所有Go测试加-timeout 0，不设运行硬超时。每次用submit_result交付真实verification。QA独立执行验证，Reviewer只审查不写业务实现。无需推送或发布；最终git diff须保留所有改动。
